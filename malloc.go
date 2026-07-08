@@ -25,6 +25,10 @@ type arena struct {
 
 const slabSize = 4096
 
+// ptrAlign is the pointer alignment used to keep arena allocations
+// properly aligned for Go runtime operations.
+const ptrAlign = unsafe.Sizeof(uintptr(0))
+
 // grow adds a new slab to the allocator and handles future calls to
 // alloc/calloc out of it.
 func (a *arena) grow() {
@@ -45,6 +49,8 @@ func (a *arena) Alloc(length uintptr) unsafe.Pointer {
 	if length == 0 {
 		panic("can't allocate zero bytes")
 	}
+
+	length = (length + ptrAlign - 1) &^ (ptrAlign - 1)
 	if length > a.remaining {
 		a.grow()
 	}
