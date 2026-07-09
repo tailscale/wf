@@ -1,4 +1,4 @@
-module github.com/tailscale/wf
+module github.com/noctial/wf
 
 go 1.18
 
