@@ -45,6 +45,10 @@ func (a *arena) Alloc(length uintptr) unsafe.Pointer {
 	if length == 0 {
 		panic("can't allocate zero bytes")
 	}
+	// Round up to pointer alignment: callers store pointer-containing
+	// structs into returned memory, and the Go runtime's write barrier
+	// throws on unaligned destinations (issue #25).
+	length = (length + 7) &^ 7
 	if length > a.remaining {
 		a.grow()
 	}
