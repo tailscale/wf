@@ -25,6 +25,11 @@ type arena struct {
 
 const slabSize = 4096
 
+// allocAlign is what [arena.Alloc] rounds allocation sizes up to,
+// so that the memory it returns stays as aligned as the slab from LocalAlloc,
+// which is 16 bytes on 64-bit Windows and 8 bytes on 32-bit Windows.
+const allocAlign = 2 * unsafe.Sizeof(uintptr(0))
+
 // grow adds a new slab to the allocator and handles future calls to
 // alloc/calloc out of it.
 func (a *arena) grow() {
@@ -37,7 +42,8 @@ func (a *arena) grow() {
 	a.remaining = slabSize
 }
 
-// Alloc returns an unsafe.Pointer to a zeroed range of length bytes.
+// Alloc returns an unsafe.Pointer to a zeroed range of length bytes,
+// aligned to [allocAlign] bytes.
 func (a *arena) Alloc(length uintptr) unsafe.Pointer {
 	if length > slabSize {
 		panic(fmt.Sprintf("can't allocate something that big (%d bytes)", length))
@@ -45,6 +51,9 @@ func (a *arena) Alloc(length uintptr) unsafe.Pointer {
 	if length == 0 {
 		panic("can't allocate zero bytes")
 	}
+	// Keep a.next aligned. The Go runtime crashes on writing a struct with pointers
+	// to an unaligned address while the garbage collector is running.
+	length = (length + allocAlign - 1) &^ (allocAlign - 1)
 	if length > a.remaining {
 		a.grow()
 	}
