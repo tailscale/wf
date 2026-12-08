@@ -17,8 +17,9 @@ const _filterEnumType_name = "FullyContainedOverlapping"
 var _filterEnumType_index = [...]uint8{0, 14, 25}
 
 func (i filterEnumType) String() string {
-	if i >= filterEnumType(len(_filterEnumType_index)-1) {
+	idx := int(i) - 0
+	if i < 0 || idx >= len(_filterEnumType_index)-1 {
 		return "filterEnumType(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
-	return _filterEnumType_name[_filterEnumType_index[i]:_filterEnumType_index[i+1]]
+	return _filterEnumType_name[_filterEnumType_index[idx]:_filterEnumType_index[idx+1]]
 }

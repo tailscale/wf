@@ -16,9 +16,9 @@ const _fwpmSublayerFlags_name = "Persistent"
 var _fwpmSublayerFlags_index = [...]uint8{0, 10}
 
 func (i fwpmSublayerFlags) String() string {
-	i -= 1
-	if i >= fwpmSublayerFlags(len(_fwpmSublayerFlags_index)-1) {
-		return "fwpmSublayerFlags(" + strconv.FormatInt(int64(i+1), 10) + ")"
+	idx := int(i) - 1
+	if i < 1 || idx >= len(_fwpmSublayerFlags_index)-1 {
+		return "fwpmSublayerFlags(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
-	return _fwpmSublayerFlags_name[_fwpmSublayerFlags_index[i]:_fwpmSublayerFlags_index[i+1]]
+	return _fwpmSublayerFlags_name[_fwpmSublayerFlags_index[idx]:_fwpmSublayerFlags_index[idx+1]]
 }
