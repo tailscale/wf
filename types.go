@@ -5,6 +5,8 @@
 package wf
 
 import (
+	"sync/atomic"
+
 	"golang.org/x/sys/windows"
 )
 
@@ -164,6 +166,19 @@ type fwpmAction0 struct {
 	GUID CalloutID
 }
 
+// align8 is a zero-size struct field that aligns the struct
+// and the field that follows it to 8 bytes.
+// C aligns 64-bit integers to 8 bytes on all platforms,
+// Go aligns them to 4 bytes on 32-bit ones.
+type align8 [0]atomic.Uint64
+
+// fwpmFilterContext0 is the union of the rawContext
+// and providerContextKey fields of FWPM_FILTER0.
+type fwpmFilterContext0 struct {
+	_ align8
+	_ [16]byte
+}
+
 // fwpmFilter0 is the Go representation of FWPM_FILTER0,
 // which stores the state associated with a filter.
 // See https://docs.microsoft.com/en-us/windows/win32/api/fwpmtypes/ns-fwpmtypes-fwpm_filter0
@@ -180,14 +195,11 @@ type fwpmFilter0 struct {
 	NumFilterConditions uint32
 	FilterConditions    *fwpmFilterCondition0
 	Action              fwpmAction0
-
-	// Only one of RawContext/ProviderContextKey must be set.
-	RawContext         uint64
-	ProviderContextKey windows.GUID
-
-	Reserved        *windows.GUID
-	FilterID        uint64
-	EffectiveWeight fwpValue0
+	Context             fwpmFilterContext0
+	Reserved            *windows.GUID
+	_                   align8
+	FilterID            uint64
+	EffectiveWeight     fwpValue0
 }
 
 //go:notinheap
