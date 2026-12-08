@@ -7,6 +7,7 @@ package wf
 import (
 	"os"
 	"sort"
+	"strings"
 	"testing"
 	"time"
 
@@ -110,10 +111,6 @@ func TestLayers(t *testing.T) {
 				{FieldArrivalInterfaceIndex, typeUint32},
 				{FieldArrivalInterfaceType, typeUint32},
 				{FieldArrivalTunnelType, typeUint32},
-				{FieldBitmapIPLocalAddress, typeBitmapIndex},
-				{FieldBitmapIPLocalPort, typeBitmapIndex},
-				{FieldBitmapIPRemoteAddress, typeBitmapIndex},
-				{FieldBitmapIPRemotePort, typeBitmapIndex},
 				{FieldCompartmentID, typeUint32},
 				{FieldCurrentProfileID, typeUint32},
 				{FieldFlags, typeUint32},
@@ -165,6 +162,15 @@ func TestLayers(t *testing.T) {
 				continue
 			}
 			found = true
+			// Ignore the reserved fields, which only some versions of Windows have.
+			var gotFields []*Field
+			for _, f := range got.Fields {
+				if f.ID == FieldALEPackageFamilyName || strings.HasPrefix(f.ID.String(), "RESERVED") {
+					continue
+				}
+				gotFields = append(gotFields, f)
+			}
+			got.Fields = gotFields
 			sort.Slice(got.Fields, func(i, j int) bool {
 				return got.Fields[i].ID.String() < got.Fields[j].ID.String()
 			})

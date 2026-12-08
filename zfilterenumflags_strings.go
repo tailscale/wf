@@ -20,9 +20,9 @@ const _filterEnumFlags_name = "BestTerminatingMatchSortedBootTimeOnlyIncludeBoot
 var _filterEnumFlags_index = [...]uint8{0, 20, 26, 38, 53, 68}
 
 func (i filterEnumFlags) String() string {
-	i -= 1
-	if i >= filterEnumFlags(len(_filterEnumFlags_index)-1) {
-		return "filterEnumFlags(" + strconv.FormatInt(int64(i+1), 10) + ")"
+	idx := int(i) - 1
+	if i < 1 || idx >= len(_filterEnumFlags_index)-1 {
+		return "filterEnumFlags(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
-	return _filterEnumFlags_name[_filterEnumFlags_index[i]:_filterEnumFlags_index[i+1]]
+	return _filterEnumFlags_name[_filterEnumFlags_index[idx]:_filterEnumFlags_index[idx+1]]
 }
