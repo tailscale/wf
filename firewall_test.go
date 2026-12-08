@@ -5,6 +5,8 @@
 package wf
 
 import (
+	"encoding/binary"
+	"fmt"
 	"os"
 	"sort"
 	"strings"
@@ -371,4 +373,74 @@ func TestRules(t *testing.T) {
 	if err := s.DeleteRule(r.ID); err != nil {
 		t.Fatalf("delete rule failed: %v", err)
 	}
+}
+
+func TestRuleWithSecurityDescriptor(t *testing.T) {
+	skipIfUnprivileged(t)
+
+	s, err := New(&Options{
+		Dynamic: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+
+	guid, err := windows.GenerateGUID()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Match a random SID that no user has,
+	// in the resource manager authority (S-1-9).
+	sidGUID, err := windows.GenerateGUID()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sddl := fmt.Sprintf("D:(A;;CC;;;S-1-9-%d-%d-%d-%d)",
+		sidGUID.Data1,
+		uint32(sidGUID.Data2)<<16|uint32(sidGUID.Data3),
+		binary.LittleEndian.Uint32(sidGUID.Data4[:4]),
+		binary.LittleEndian.Uint32(sidGUID.Data4[4:]))
+	sd, err := windows.SecurityDescriptorFromString(sddl)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	r := &Rule{
+		ID:       RuleID(guid),
+		Name:     "test rule",
+		Layer:    LayerALEAuthConnectV4,
+		Sublayer: guidSublayerUniversal,
+		Conditions: []*Match{{
+			Field: FieldALEUserID,
+			Op:    MatchTypeEqual,
+			Value: sd,
+		}},
+		Action: ActionBlock,
+	}
+	if err := s.AddRule(r); err != nil {
+		t.Fatalf("add rule failed: %v", err)
+	}
+
+	rules, err := s.Rules()
+	if err != nil {
+		t.Fatalf("get rules failed: %v", err)
+	}
+	for _, got := range rules {
+		if got.ID != r.ID {
+			continue
+		}
+		if len(got.Conditions) != 1 {
+			t.Fatalf("got %d conditions, want 1", len(got.Conditions))
+		}
+		gotSD, ok := got.Conditions[0].Value.(*windows.SECURITY_DESCRIPTOR)
+		if !ok {
+			t.Fatalf("condition value is a %T, want a security descriptor", got.Conditions[0].Value)
+		}
+		if gotSD.String() != sddl {
+			t.Errorf("got security descriptor %q, want %q", gotSD, sddl)
+		}
+		return
+	}
+	t.Fatal("rule added but not found")
 }
