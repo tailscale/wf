@@ -310,3 +310,65 @@ func TestProviders(t *testing.T) {
 		}
 	}
 }
+
+func TestRules(t *testing.T) {
+	skipIfUnprivileged(t)
+
+	s, err := New(&Options{
+		Dynamic: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+
+	guid, err := windows.GenerateGUID()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	r := &Rule{
+		ID:       RuleID(guid),
+		Name:     "test rule",
+		Layer:    LayerALEAuthConnectV4,
+		Sublayer: guidSublayerUniversal,
+		Weight:   0x4242,
+		Conditions: []*Match{{
+			Field: FieldIPRemotePort,
+			Op:    MatchTypeEqual,
+			Value: uint16(4242),
+		}},
+		Action: ActionBlock,
+	}
+	if err := s.AddRule(r); err != nil {
+		t.Fatalf("add rule failed: %v", err)
+	}
+
+	rules, err := s.Rules()
+	if err != nil {
+		t.Fatalf("get rules failed: %v", err)
+	}
+
+	found := false
+	for _, got := range rules {
+		if got.ID != r.ID {
+			continue
+		}
+		found = true
+		if got.KernelID == 0 {
+			t.Error("rule has no kernel ID")
+		}
+		got.KernelID = 0
+		if diff := cmp.Diff(got, r); diff != "" {
+			t.Fatalf("rule is wrong (-got+want):\n%s", diff)
+		}
+		break
+	}
+	if !found {
+		t.Fatal("rule added but not found")
+	}
+
+	if err := s.DeleteRule(r.ID); err != nil {
+		t.Fatalf("delete rule failed: %v", err)
+	}
+}
