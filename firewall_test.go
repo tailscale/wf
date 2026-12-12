@@ -444,3 +444,74 @@ func TestRuleWithSecurityDescriptor(t *testing.T) {
 	}
 	t.Fatal("rule added but not found")
 }
+
+func TestTransaction(t *testing.T) {
+	skipIfUnprivileged(t)
+
+	s, err := New(&Options{
+		Dynamic: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+
+	guid, err := windows.GenerateGUID()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sl := &Sublayer{
+		ID:   SublayerID(guid),
+		Name: "test sublayer",
+	}
+	hasSublayer := func() bool {
+		t.Helper()
+		sublayers, err := s.Sublayers()
+		if err != nil {
+			t.Fatalf("get sublayers failed: %v", err)
+		}
+		for _, got := range sublayers {
+			if got.ID == sl.ID {
+				return true
+			}
+		}
+		return false
+	}
+
+	tx, err := s.BeginTransaction()
+	if err != nil {
+		t.Fatalf("begin transaction failed: %v", err)
+	}
+	if _, err := s.BeginTransaction(); err == nil {
+		t.Error("began a second transaction in the session")
+	}
+	if err := s.AddSublayer(sl); err != nil {
+		t.Fatalf("add sublayer failed: %v", err)
+	}
+	if err := tx.Abort(); err != nil {
+		t.Fatalf("abort transaction failed: %v", err)
+	}
+	if hasSublayer() {
+		t.Error("sublayer is there after the transaction was aborted")
+	}
+	if err := tx.Commit(); err == nil {
+		t.Error("committed an aborted transaction")
+	}
+
+	tx, err = s.BeginTransaction()
+	if err != nil {
+		t.Fatalf("begin transaction failed: %v", err)
+	}
+	if err := s.AddSublayer(sl); err != nil {
+		t.Fatalf("add sublayer failed: %v", err)
+	}
+	if err := tx.Commit(); err != nil {
+		t.Fatalf("commit transaction failed: %v", err)
+	}
+	if err := tx.Abort(); err != nil {
+		t.Errorf("abort after commit failed: %v", err)
+	}
+	if !hasSublayer() {
+		t.Error("sublayer is not there after the transaction was committed")
+	}
+}
