@@ -779,30 +779,34 @@ func (s *Session) DropEvents() ([]*DropEvent, error) {
 	var ret []*DropEvent
 
 	for {
-		events, err := s.getEventPage(enum)
+		events, done, err := s.getEventPage(enum)
 		if err != nil {
 			return nil, err
 		}
-		if len(events) == 0 {
+		if done {
 			return ret, nil
 		}
 		ret = append(ret, events...)
 	}
 }
 
-func (s *Session) getEventPage(enum windows.Handle) ([]*DropEvent, error) {
+// getEventPage returns the drop events in the next page of enum.
+// It reports done when there are no more pages. A page that is not
+// the last one may have no drop events.
+func (s *Session) getEventPage(enum windows.Handle) (events []*DropEvent, done bool, err error) {
 	const pageSize = 100
 	var (
 		array **fwpmNetEvent1
 		num   uint32
 	)
 	if err := fwpmNetEventEnum1(s.handle, enum, pageSize, &array, &num); err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if num == 0 {
-		return nil, nil
+		return nil, true, nil
 	}
 	defer fwpmFreeMemory0((*struct{})(unsafe.Pointer(&array)))
 
-	return fromNetEvent1(array, num)
+	events, err = fromNetEvent1(array, num)
+	return events, false, err
 }
