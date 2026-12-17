@@ -345,6 +345,9 @@ func TestRules(t *testing.T) {
 	if err := s.AddRule(r); err != nil {
 		t.Fatalf("add rule failed: %v", err)
 	}
+	if r.KernelID == 0 {
+		t.Error("added rule has no kernel ID")
+	}
 
 	rules, err := s.Rules()
 	if err != nil {
@@ -357,10 +360,6 @@ func TestRules(t *testing.T) {
 			continue
 		}
 		found = true
-		if got.KernelID == 0 {
-			t.Error("rule has no kernel ID")
-		}
-		got.KernelID = 0
 		if diff := cmp.Diff(got, r); diff != "" {
 			t.Fatalf("rule is wrong (-got+want):\n%s", diff)
 		}
