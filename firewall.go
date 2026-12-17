@@ -733,7 +733,7 @@ func (s *Session) getRulePage(enum windows.Handle) ([]*Rule, error) {
 
 func (s *Session) AddRule(r *Rule) error {
 	if r.ID.IsZero() {
-		return errors.New("Provider.ID cannot be zero")
+		return errors.New("Rule.ID cannot be zero")
 	}
 
 	var a arena
