@@ -76,3 +76,20 @@ func TestToFilter0DuringGC(t *testing.T) {
 		a.Dispose()
 	}
 }
+
+func TestArenaLargeAlloc(t *testing.T) {
+	var a arena
+	defer a.Dispose()
+	small := uintptr(a.Alloc(8))
+	const size = 3*slabSize + 1
+	large := unsafe.Slice((*byte)(a.Alloc(size)), size)
+	for i := range large {
+		if large[i] != 0 {
+			t.Fatalf("byte %d is not zero", i)
+		}
+		large[i] = 0xff
+	}
+	if got, want := uintptr(a.Alloc(8)), small+allocAlign; got != want {
+		t.Errorf("Alloc after a large allocation = %#x, want %#x in the same slab", got, want)
+	}
+}
