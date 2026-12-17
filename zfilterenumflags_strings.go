@@ -10,19 +10,34 @@ func _() {
 	var x [1]struct{}
 	_ = x[filterEnumFlagsBestTerminatingMatch-1]
 	_ = x[filterEnumFlagsSorted-2]
-	_ = x[filterEnumFlagsBootTimeOnly-3]
-	_ = x[filterEnumFlagsIncludeBootTime-4]
-	_ = x[filterEnumFlagsIncludeDisabled-5]
+	_ = x[filterEnumFlagsBootTimeOnly-4]
+	_ = x[filterEnumFlagsIncludeBootTime-8]
+	_ = x[filterEnumFlagsIncludeDisabled-16]
 }
 
-const _filterEnumFlags_name = "BestTerminatingMatchSortedBootTimeOnlyIncludeBootTimeIncludeDisabled"
+const (
+	_filterEnumFlags_name_0 = "BestTerminatingMatchSorted"
+	_filterEnumFlags_name_1 = "BootTimeOnly"
+	_filterEnumFlags_name_2 = "IncludeBootTime"
+	_filterEnumFlags_name_3 = "IncludeDisabled"
+)
 
-var _filterEnumFlags_index = [...]uint8{0, 20, 26, 38, 53, 68}
+var (
+	_filterEnumFlags_index_0 = [...]uint8{0, 20, 26}
+)
 
 func (i filterEnumFlags) String() string {
-	idx := int(i) - 1
-	if i < 1 || idx >= len(_filterEnumFlags_index)-1 {
+	switch {
+	case 1 <= i && i <= 2:
+		i -= 1
+		return _filterEnumFlags_name_0[_filterEnumFlags_index_0[i]:_filterEnumFlags_index_0[i+1]]
+	case i == 4:
+		return _filterEnumFlags_name_1
+	case i == 8:
+		return _filterEnumFlags_name_2
+	case i == 16:
+		return _filterEnumFlags_name_3
+	default:
 		return "filterEnumFlags(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
-	return _filterEnumFlags_name[_filterEnumFlags_index[idx]:_filterEnumFlags_index[idx+1]]
 }
