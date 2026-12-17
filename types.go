@@ -295,6 +295,7 @@ type fwpmNetEventHeader1 struct {
 	_ struct {
 		reserved1 uint32
 		unused2   struct {
+			_          align8
 			reserved2  [6]byte
 			reserved3  [6]byte
 			reserved4  uint32
@@ -303,6 +304,7 @@ type fwpmNetEventHeader1 struct {
 			reserved7  uint32
 			reserved8  uint32
 			reserved9  uint16
+			_          align8
 			reserved10 uint64
 		}
 	}

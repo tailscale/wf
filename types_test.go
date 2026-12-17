@@ -23,3 +23,18 @@ func TestFilter0Layout(t *testing.T) {
 		t.Errorf("offset of FilterID = %d, want %d", got, wantFilterID)
 	}
 }
+
+func TestNetEvent1Layout(t *testing.T) {
+	// The offsets in FWPM_NET_EVENT1 on 64-bit and 32-bit Windows.
+	wantType, wantDrop := uintptr(144), uintptr(152)
+	if unsafe.Sizeof(uintptr(0)) == 4 {
+		wantType, wantDrop = 128, 132
+	}
+	var e fwpmNetEvent1
+	if got := unsafe.Offsetof(e.Type); got != wantType {
+		t.Errorf("offset of Type = %d, want %d", got, wantType)
+	}
+	if got := unsafe.Offsetof(e.Drop); got != wantDrop {
+		t.Errorf("offset of Drop = %d, want %d", got, wantDrop)
+	}
+}
