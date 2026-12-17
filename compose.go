@@ -302,6 +302,9 @@ func toValue0(a *arena, v interface{}, ftype reflect.Type) (typ dataType, val ui
 		if !ok {
 			return mapErr()
 		}
+		if s == nil {
+			return 0, 0, errors.New("nil SID")
+		}
 		sidLen := windows.GetLengthSid(s)
 		p := a.Alloc(uintptr(sidLen))
 		if err := windows.CopySid(sidLen, (*windows.SID)(p), s); err != nil {
@@ -369,6 +372,9 @@ func toValue0(a *arena, v interface{}, ftype reflect.Type) (typ dataType, val ui
 		sd, ok := v.(*windows.SECURITY_DESCRIPTOR)
 		if !ok {
 			return mapErr()
+		}
+		if sd == nil {
+			return 0, 0, errors.New("nil security descriptor")
 		}
 		csd, err := toSecurityDescriptor(a, sd)
 		if err != nil {

@@ -57,3 +57,14 @@ func TestSecurityDescriptorValue(t *testing.T) {
 		})
 	}
 }
+
+func TestNilValue(t *testing.T) {
+	var a arena
+	defer a.Dispose()
+	if _, _, err := toValue0(&a, (*windows.SID)(nil), typeSID); err == nil {
+		t.Error("got no error for a nil SID")
+	}
+	if _, _, err := toValue0(&a, (*windows.SECURITY_DESCRIPTOR)(nil), typeSecurityDescriptor); err == nil {
+		t.Error("got no error for a nil security descriptor")
+	}
+}
