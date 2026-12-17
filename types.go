@@ -260,7 +260,7 @@ const (
 type filterEnumFlags uint32
 
 const (
-	filterEnumFlagsBestTerminatingMatch filterEnumFlags = iota + 1
+	filterEnumFlagsBestTerminatingMatch filterEnumFlags = 1 << iota
 	filterEnumFlagsSorted
 	filterEnumFlagsBootTimeOnly
 	filterEnumFlagsIncludeBootTime
