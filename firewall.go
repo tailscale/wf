@@ -731,6 +731,8 @@ func (s *Session) getRulePage(enum windows.Handle) ([]*Rule, error) {
 	return fromFilter0(array, num, s.layerTypes)
 }
 
+// AddRule creates a new rule and sets r.KernelID
+// to the kernel ID assigned to it.
 func (s *Session) AddRule(r *Rule) error {
 	if r.ID.IsZero() {
 		return errors.New("Rule.ID cannot be zero")
@@ -746,6 +748,7 @@ func (s *Session) AddRule(r *Rule) error {
 	if err := fwpmFilterAdd0(s.handle, f, nil, &f.FilterID); err != nil {
 		return err
 	}
+	r.KernelID = f.FilterID
 
 	return nil
 }
